@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ventures">
+<meta name="theme-color" content="#F2F2F7">
+<title>Ventures — Mizan · CARe · V2R · Farah · AMH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F2F2F7;--card:#FFFFFF;--card2:#F2F2F7;--card3:#E5E5EA;
+  --text:#1C1C1E;--text2:#6E6E73;--text3:#AEAEB2;
+  --sep:rgba(60,60,67,0.13);
+  --accent:#007AFF;--red:#FF3B30;--orange:#FF9500;--green:#34C759;
+  --radius-l:22px;--radius-m:16px;--radius-s:10px;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 20px rgba(0,0,0,.05);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-r:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+body.dark{
+  --bg:#000000;--card:#1C1C1E;--card2:#2C2C2E;--card3:#3A3A3C;
+  --text:#F5F5F7;--text2:#98989D;--text3:#636366;
+  --sep:rgba(255,255,255,0.13);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.4);
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
+.app{max-width:760px;margin:0 auto}
+
+/* ── HEADER ── */
+.header{position:sticky;top:0;z-index:30;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  background:rgba(242,242,247,.78);padding:calc(var(--safe-top) + 14px) 20px 10px}
+body.dark .header{background:rgba(0,0,0,.72)}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.header-title{font-family:var(--font-r);font-weight:700;font-size:30px;letter-spacing:-.02em;color:var(--text)}
+.header-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{width:34px;height:34px;border-radius:50%;background:var(--card3);display:flex;align-items:center;
+  justify-content:center;color:var(--text2);flex-shrink:0;transition:transform .12s}
+.icon-btn:active{transform:scale(.9)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);transition:background .3s;margin-right:2px;flex-shrink:0}
+.sync-dot.saving{background:var(--orange);animation:pulse 1s infinite}
+.sync-dot.ok{background:var(--green)}
+.sync-dot.err{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.rings-row{display:flex;gap:18px;margin-top:16px;padding-bottom:4px;overflow-x:auto;scrollbar-width:none}
+.rings-row::-webkit-scrollbar{display:none}
+.ring-btn{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
+.ring-pct{font-family:var(--font-r);font-size:10px;font-weight:700;color:var(--text2)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:8px;padding:12px 16px 14px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:20px;
+  background:var(--card);color:var(--text2);font-size:14px;font-weight:600;box-shadow:var(--shadow);transition:all .15s}
+.tab svg{width:17px;height:17px;flex-shrink:0}
+.tab.active{background:var(--accent);color:#fff}
+
+/* ── CONTENT ── */
+.content{padding:4px 16px 50px}
+.loading{text-align:center;padding:60px 0;color:var(--text2);font-size:14px}
+
+.windowhead{padding:8px 2px 22px}
+.wh-icon{width:46px;height:46px;border-radius:14px;background:var(--accent);display:flex;align-items:center;
+  justify-content:center;color:#fff;margin-bottom:12px}
+.wh-icon svg{width:25px;height:25px}
+.windowhead h2{font-family:var(--font-r);font-size:27px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.wh-tagline{font-size:14px;color:var(--text2);margin-top:2px;margin-bottom:15px}
+.progress-track{height:6px;background:var(--card3);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
+.wh-pct{font-family:var(--font-r);font-size:12.5px;font-weight:600;color:var(--text2);margin-top:8px}
+
+/* ── SEGMENTED CONTROL ── */
+.segmented{display:flex;background:var(--card2);border-radius:9px;padding:2px;gap:2px}
+.segmented button{flex:1;padding:8px 0;border-radius:7px;font-size:13px;font-weight:600;color:var(--text2);transition:all .15s}
+.segmented button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.subtabs{margin-bottom:18px}
+
+.footer-controls{text-align:center;margin-top:32px;padding:0 10px}
+.footer-controls button{color:var(--accent);font-size:13px;font-weight:500;padding:8px}
+.footer-controls button.danger{color:var(--red)}
+.footer-dot{color:var(--text3);font-size:12px}
+
+/* ── PHASE ── */
+.phase{background:var(--card);border-radius:var(--radius-m);box-shadow:var(--shadow);margin-bottom:12px}
+.phase-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.phase-ring{flex-shrink:0}
+.phase-title-wrap{flex:1;min-width:0}
+.phase-title{font-size:16px;font-weight:600;color:var(--text);line-height:1.35;outline:none}
+.phase-subtitle{font-size:12.5px;color:var(--text2);margin-top:1px;outline:none}
+.chevron-btn{color:var(--text3);font-size:15px;flex-shrink:0;padding:6px;font-weight:600}
+.phase-body{padding:0 16px 16px}
+.section{margin-top:4px;padding-top:13px;border-top:1px solid var(--sep)}
+.section:first-child{border-top:none;padding-top:0}
+.section-label{font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--text3);
+  margin-bottom:7px;outline:none}
+
+.item-row{display:flex;align-items:flex-start;gap:11px;padding:9px 2px}
+.item-check{width:23px;height:23px;border-radius:50%;border:2px solid var(--card3);flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;transition:all .15s}
+.item-check svg{opacity:0;transition:all .12s;transform:scale(.6)}
+.item-row.done .item-check{background:var(--accent);border-color:var(--accent)}
+.item-row.done .item-check svg{opacity:1;transform:scale(1)}
+.item-body{flex:1;min-width:0}
+.item-text{font-size:15px;color:var(--text);line-height:1.45;outline:none}
+.item-row.done .item-text{color:var(--text3);text-decoration:line-through}
+.item-note{font-size:12.5px;color:var(--text2);margin-top:1px;outline:none;line-height:1.5}
+[contenteditable][data-placeholder]:empty:before{content:attr(data-placeholder);color:var(--text3)}
+.x-btn{width:24px;height:24px;border-radius:50%;color:var(--text3);font-size:16px;line-height:1;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;transition:all .15s}
+.x-btn:active{background:rgba(255,59,48,.12);color:var(--red)}
+.add-row{display:block;color:var(--accent);font-size:14px;font-weight:500;padding:9px 2px}
+.add-row.small{font-size:13px;padding:6px 2px;display:inline-block}
+.row-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+.link-text{color:var(--text3);font-size:12px;padding:6px 2px}
+.delete-link{display:block;color:var(--red);font-size:13px;font-weight:500;margin-top:15px;padding:6px 2px}
+
+/* ── GATE ── */
+.gate-card{margin-top:17px;padding-top:17px;border-top:1px solid var(--sep)}
+.gate-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.gate-label{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.gate-q{font-size:14px;color:var(--text);line-height:1.55;outline:none;margin-bottom:11px}
+
+/* ── METRICS ── */
+.metrics-wrap{margin-top:17px;padding-top:17px;border-top:1px solid var(--sep)}
+.metrics-table{width:100%;border-collapse:collapse;font-size:13px}
+.metrics-table th{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);
+  text-align:left;padding:6px 8px 8px 0;border-bottom:1px solid var(--sep);outline:none}
+.metrics-table td{padding:9px 8px 9px 0;border-bottom:1px solid var(--sep);color:var(--text);outline:none;vertical-align:top}
+.mt-x{width:24px}
+
+/* ── PRINCIPLES ── */
+.principles-card{background:var(--card);border-radius:var(--radius-m);box-shadow:var(--shadow);padding:16px;margin-top:4px}
+.principles-title{font-size:15px;font-weight:600;margin-bottom:10px;color:var(--text)}
+.principle-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--sep)}
+.principle-row:last-of-type{border-bottom:none}
+.pdot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:8px;flex-shrink:0}
+.principle-text{flex:1;font-size:13.5px;color:var(--text);line-height:1.55;outline:none}
+
+/* ── DASHBOARD ── */
+.note-banner{display:flex;align-items:flex-start;gap:10px;background:var(--card);border-radius:var(--radius-m);
+  box-shadow:var(--shadow);padding:14px 16px;margin-bottom:8px}
+.note-icon{width:20px;height:20px;color:var(--accent);flex-shrink:0;margin-top:1px}
+.note-text{flex:1;font-size:13.5px;color:var(--text);line-height:1.55;outline:none}
+.entries-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:640px){.entries-grid{grid-template-columns:1fr 1fr}}
+.entry-card{background:var(--card);border-radius:var(--radius-m);box-shadow:var(--shadow);padding:16px}
+.entry-head{display:flex;align-items:flex-start;gap:10px}
+.flag-dot{width:14px;height:14px;border-radius:50%;border:none;background:var(--card3);flex-shrink:0;margin-top:4px}
+.flag-dot.flag-red{background:var(--red)}
+.flag-dot.flag-amber{background:var(--orange)}
+.flag-dot.flag-green{background:var(--green)}
+.entry-titles{flex:1;min-width:0}
+.entry-name{font-size:16px;font-weight:600;color:var(--text);outline:none}
+.entry-subtitle{font-size:12.5px;color:var(--text2);margin-top:1px;outline:none}
+.entry-status{display:inline-block;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--card2);
+  border-radius:20px;padding:4px 11px;margin:10px 0;outline:none}
+.entry-progress-row{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.entry-progress-row input[type=range]{flex:1;accent-color:var(--accent);height:20px}
+.progress-num{font-family:var(--font-r);font-size:12px;font-weight:600;color:var(--text2);min-width:32px;text-align:right}
+.entry-fields{margin-top:8px}
+.field-row{display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--sep)}
+.field-row:last-child{border-bottom:none}
+.field-label{color:var(--text2);min-width:38%;outline:none}
+.field-value{flex:1;color:var(--text);font-weight:500;outline:none;text-align:right}
+.entry-action-label{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);margin-top:13px}
+.entry-action{font-size:13px;color:var(--text);line-height:1.55;background:var(--card2);border-radius:10px;
+  padding:9px 11px;margin-top:6px;outline:none}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(28,28,30,.92);
+  backdrop-filter:blur(14px);color:#fff;padding:11px 20px;border-radius:50px;font-size:13px;font-weight:500;
+  z-index:999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-row">
+      <div class="header-title">Ventures</div>
+      <div class="header-actions">
+        <span class="sync-dot ok" id="syncDot"></span>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7.2 7.2 0 0 0 21 12.8z"/></svg>
+        </button>
+        <button class="icon-btn" data-action="exportAll" title="Export all">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rings-row" id="ringsRow"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main class="content" id="content"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════
+const WINDOWS=[
+  {id:'mizan',code:'A-01',name:'Mizan',tagline:'Architectural Technical Review',type:'roadmap',accent:'#5856D6'},
+  {id:'care',code:'A-02',name:'CARe',tagline:'Easy Car Rental',type:'dashboard',accent:'#FF9500'},
+  {id:'v2r',code:'A-03',name:'V2R',tagline:'Blueprint One-to-One Projection',type:'roadmap',accent:'#30B0C7'},
+  {id:'farah',code:'A-04',name:'Farah',tagline:'Wedding Vendor Platform — Cairo Trial',type:'roadmap',accent:'#FF2D55'},
+  {id:'amh',code:'A-05',name:'AMH',tagline:'Private Practice & Future Firm',type:'dual',accent:'#AF52DE'}
+];
+
+function uid(){return Math.random().toString(36).slice(2,9);}
+function esc(s){s=(s===undefined||s===null)?'':String(s);return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+// ═══════════════════════════════════════════════════════════
+// ICONS & RINGS
+// ═══════════════════════════════════════════════════════════
+const ICONS={
+  mizan:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/>',
+  care:'<path d="M4 16.5l1.4-5a2 2 0 0 1 1.9-1.5h9.4a2 2 0 0 1 1.9 1.5l1.4 5"/><rect x="3" y="16.5" width="18" height="3.2" rx="1.4"/><circle cx="7.5" cy="19.7" r="1.3"/><circle cx="16.5" cy="19.7" r="1.3"/>',
+  v2r:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10 9.5l5.5 2.5-5.5 2.5z" fill="currentColor" stroke="none"/>',
+  farah:'<path d="M12 20.5s-7-4.3-9.3-8.7C1.2 8.7 3 5.5 6.2 5.5c1.9 0 3.4 1 4.4 2.6 1-1.6 2.5-2.6 4.4-2.6 3.2 0 5 3.2 3.5 6.3-2.3 4.4-9.3 8.7-9.3 8.7z"/>',
+  amh:'<rect x="4" y="9" width="7" height="12"/><rect x="13" y="4" width="7" height="17"/>'
+};
+function iconSVG(id,size){
+  size=size||20;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ICONS[id]+'</svg>';
+}
+function ringSVG(pct,color,size){
+  size=size||40;
+  const sw=Math.max(3,size*0.12),r=(size-sw)/2,c=2*Math.PI*r,off=c*(1-pct/100);
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+
+    '<circle cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" fill="none" stroke="var(--card3)" stroke-width="'+sw+'"/>'+
+    '<circle cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 '+(size/2)+' '+(size/2)+')"/>'+
+  '</svg>';
+}
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  localStorage.setItem('venture_theme',document.body.classList.contains('dark')?'dark':'light');
+  setThemeIcon();
+}
+function setThemeIcon(){
+  const dark=document.body.classList.contains('dark');
+  const inner=dark
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'
+    : '<path d="M21 12.8A9 9 0 1 1 11.2 3 7.2 7.2 0 0 0 21 12.8z"/>';
+  document.getElementById('themeBtn').innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';
+}
+if(localStorage.getItem('venture_theme')==='dark')document.body.classList.add('dark');
+
+// ═══════════════════════════════════════════════════════════
+// SEED DATA
+// ═══════════════════════════════════════════════════════════
+function seedMizan(){
+  return {phases:[
+    {id:uid(),title:'Phase 0 — Where Things Stand',subtitle:'The honest starting point',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Arabic brand identity document complete',note:'charcoal-and-gold system, QCS/FIDIC positioning',done:true},
+      {id:uid(),text:'Instagram presence live — @mizanarchitecture',note:'',done:true},
+      {id:uid(),text:'One client concept presentation delivered',note:'landscape concept board, Mizan brand',done:true},
+      {id:uid(),text:'Zero formal paying technical-review engagements',note:'this is the honest baseline — name it',done:false}
+    ]}],gate:{label:'Reality Check',question:'Is the offer clear enough to send to a stranger today? If not, that’s Phase 1’s job.',answer:null},metrics:null},
+    {id:uid(),title:'Phase 1 — Define the Offer',subtitle:'What Mizan actually sells',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Write a one-paragraph service description',note:'what you review, for whom, why it protects owners',done:false},
+      {id:uid(),text:'Decide 2–3 service tiers',note:'e.g. document review · site walk-through · full technical audit',done:false},
+      {id:uid(),text:'Set indicative pricing for each tier',note:'',done:false},
+      {id:uid(),text:'Reference QCS / FIDIC / Qatar Engineers Council explicitly in the offer',note:'this is your credibility anchor',done:false}
+    ]}],gate:null,metrics:null},
+    {id:uid(),title:'Phase 2 — Content & Visibility',subtitle:'Posts & Content lives here',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Define 3 content pillars',note:'e.g. owner-protection tips · QCS explainers · before/after reviews',done:false},
+      {id:uid(),text:'Set a realistic posting cadence',note:'',done:false},
+      {id:uid(),text:'Build a list of 10 post topics',note:'',done:false},
+      {id:uid(),text:'Post consistently for 4 weeks and track engagement',note:'',done:false}
+    ]}],gate:null,metrics:null},
+    {id:uid(),title:'Phase 3 — First Real Engagements',subtitle:'Turn the offer into clients',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'List 10 target property owners or contacts',note:'',done:false},
+      {id:uid(),text:'Send 5 direct outreach messages',note:'',done:false},
+      {id:uid(),text:'Offer one discounted or free pilot review',note:'in exchange for an honest testimonial',done:false},
+      {id:uid(),text:'Document the pilot as a case study',note:'',done:false}
+    ]}],gate:null,metrics:null},
+    {id:uid(),title:'Phase 4 — Formal Setup',subtitle:'Only once there is real demand',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Decide whether Mizan needs its own trade license, or stays under personal capacity for now',note:'',done:false},
+      {id:uid(),text:'Confirm tax / invoicing approach for client payments',note:'',done:false},
+      {id:uid(),text:'Revisit pricing once 2–3 real engagements are done',note:'',done:false}
+    ]}],gate:null,metrics:null}
+  ],principles:[]};
+}
+
+function seedV2R(){
+  return {phases:[
+    {id:uid(),title:'June',subtitle:'Validate the idea',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Identify 8–10 contacts in real estate or architecture',note:'go through your phone — who do you know?',done:false},
+      {id:uid(),text:'Reach out to all of them this month',note:'coffee, call, or WhatsApp — no pitch, just listen',done:false},
+      {id:uid(),text:'Decide: does this idea excite real people or just me?',note:'write one honest sentence about what you heard',done:false}
+    ]}],gate:null,metrics:null},
+    {id:uid(),title:'July',subtitle:'Run the first demo',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Book one willing contact for a free demo',note:'pick the most excited person from June',done:false},
+      {id:uid(),text:'Rent a projector for the day',note:'QAR 300–600 · AV rental companies in Doha',done:false},
+      {id:uid(),text:'Project a floor plan at full scale on any flat floor',note:'villa, office, or warehouse — borrowed space is fine',done:false},
+      {id:uid(),text:'Film the whole session on your phone',note:'their reaction = your most valuable asset',done:false}
+    ]}],gate:null,metrics:null},
+    {id:uid(),title:'August',subtitle:'Reflect and document',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Write down everything learned from the demo',note:'voice notes, a doc, anything — just capture it',done:false},
+      {id:uid(),text:'Start your Investor Folder',note:'add: demo video · portfolio PDF · your story',done:false}
+    ]}],gate:null,metrics:null},
+    {id:uid(),title:'September',subtitle:'First real money',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Run a second demo — charge QAR 500–1,000',note:'same setup, same energy, just now it is real',done:false},
+      {id:uid(),text:'Write a simple one-page service agreement',note:'what you deliver · what they pay · when',done:false}
+    ]}],gate:null,metrics:null},
+    {id:uid(),title:'October',subtitle:'Get paperwork ready',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Research Qatar Free Zone registration properly',note:'costs, documents, timeline — know it cold',done:false},
+      {id:uid(),text:'Have a 30-min call with a business setup advisor',note:'just to understand the landscape',done:false}
+    ]}],gate:null,metrics:null},
+    {id:uid(),title:'Nov–Dec',subtitle:'First investor conversation',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Find one investor contact in your network',note:'not a pitch · a conversation · show the video',done:false},
+      {id:uid(),text:'Write your 2026 intention in one paragraph',note:'permanent space? investment? lean and slow?',done:false}
+    ]}],gate:null,metrics:null}
+  ],principles:[]};
+}
+
+function seedFarah(){
+  return {phases:[
+    {id:uid(),title:'Phase 0 — Where You Stand Today',subtitle:'The honest starting point',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Brand identity locked: Farah✦, Blossom colour theme, Playfair Display typography',note:'',done:true},
+      {id:uid(),text:'Cairo selected as trial market',note:'your wife’s local knowledge is a real competitive asset, not a placeholder',done:true},
+      {id:uid(),text:'Working interactive prototype built',note:'full 11-step guided bride journey, budget calculator, guest list, table planner, mood board, output/share functions',done:true},
+      {id:uid(),text:'Real (if placeholder-contact) Cairo venue, vendor, dress and honeymoon data populated',note:'',done:true},
+      {id:uid(),text:'Zero real users. Zero real vendor relationships. Zero revenue.',note:'this is normal at this stage — name it honestly',done:false}
+    ]}],gate:{label:'Reality Check',question:'Do you agree the prototype is good enough to start putting in front of real strangers — not perfect, but honest and usable? If not, that’s Phase 1’s job.',answer:null},metrics:null},
+
+    {id:uid(),title:'Phase 1 — Tighten the Demo',subtitle:'Make the prototype trustworthy before a stranger sees it',sections:[
+      {id:uid(),label:'Content & Trust',items:[
+        {id:uid(),text:'Replace every placeholder vendor WhatsApp number',note:'a dead link kills trust instantly',done:false},
+        {id:uid(),text:'Replace placeholder contact email with a real one you check daily',note:'',done:false},
+        {id:uid(),text:'Re-read every line of copy as a skeptical Cairo bride would',note:'',done:false},
+        {id:uid(),text:'Verify every external link (venues, dresses, honeymoon) actually opens correctly',note:'',done:false},
+        {id:uid(),text:'Confirm the "no commission, estimates only" disclaimer is accurate',note:'',done:false}
+      ]},
+      {id:uid(),label:'Experience',items:[
+        {id:uid(),text:'Walk the full 11-step journey yourself, start to finish, as a test bride',note:'',done:false},
+        {id:uid(),text:'Test on an actual phone — most brides will never open this on a laptop',note:'',done:false},
+        {id:uid(),text:'Ask your wife to do the same walkthrough and flag anything that feels "off" culturally',note:'',done:false}
+      ]}
+    ],gate:{label:'Quality Gate',question:'Would you be comfortable sending this link to your wife’s most judgmental friend right now, with your name attached? If the honest answer is no, stay in Phase 1.',answer:null},metrics:null},
+
+    {id:uid(),title:'Phase 2 — Decide the Vendor Strategy',subtitle:'The single biggest fork in the road',sections:[
+      {id:uid(),label:'Two honest paths — pick one',items:[
+        {id:uid(),text:'Make the decision: Path A (launch with starter data) or Path B (secure 5–10 real vendors first)',note:'',done:false},
+        {id:uid(),text:'If Path B: list 15–20 target vendors per category',note:'photographers, florists, makeup, cakes, planners, music',done:false},
+        {id:uid(),text:'If Path B: draft one simple outreach message',note:'free listing during launch, no strings',done:false},
+        {id:uid(),text:'Set up a dedicated WhatsApp Business number for vendor and bride inquiries',note:'',done:false}
+      ]}
+    ],gate:{label:'Vendor Gate',question:'Is there at least one real, reachable vendor behind every listing a bride will see? If not, do not go to Phase 5 (real users) yet.',answer:null},
+    metrics:{headers:['Path','Approach','Why it matters'],rows:[
+      ['Path A','Use current placeholder-style listings, label clearly as illustrative','Faster to live — but credibility risk if a bride calls a dead number'],
+      ['Path B','You and your wife personally confirm real Cairo vendors before launch','Slower start — but every interaction is real and trustworthy']
+    ]}},
+
+    {id:uid(),title:'Phase 3 — Go Live — Technically',subtitle:'Turn the file into a real, reachable website',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Buy the domain — farah.app, or fallback getfarah.com / byfarah.com',note:'',done:false},
+      {id:uid(),text:'Create a free Netlify account',note:'',done:false},
+      {id:uid(),text:'Deploy the current site as-is — fastest path to a real URL',note:'',done:false},
+      {id:uid(),text:'Connect the domain to Netlify',note:'',done:false},
+      {id:uid(),text:'Test the live link yourself on real mobile data, not just office wifi',note:'',done:false}
+    ]}],gate:{label:'Live Gate',question:'Can you text the real farah.app link to a friend right now and have it open correctly on their phone?',answer:null},metrics:null},
+
+    {id:uid(),title:'Phase 4 — Capture Real Data',subtitle:'Stop guessing. Start collecting actual signals.',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Create a free Supabase project',note:'',done:false},
+      {id:uid(),text:'Build two simple tables: bride_signups, vendor_applications',note:'',done:false},
+      {id:uid(),text:'Connect the landing page waitlist form so it actually saves submissions',note:'',done:false},
+      {id:uid(),text:'Connect the "list your business" vendor form so it actually saves submissions',note:'',done:false},
+      {id:uid(),text:'Check the dashboard daily once live — this is now your only source of truth',note:'',done:false}
+    ]}],gate:{label:'Data Gate',question:'If someone signs up right now, do you actually receive that information somewhere you will see it?',answer:null},metrics:null},
+
+    {id:uid(),title:'Phase 5 — Soft Test With Real Humans',subtitle:'The first real test — small, controlled, honest',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Send the live link to 5–10 trusted people',note:'engaged or recently married friends, or your wife’s circle',done:false},
+      {id:uid(),text:'Ask one specific question: "Where did you get confused or want to stop?"',note:'',done:false},
+      {id:uid(),text:'Watch (don’t just ask) — sit with at least 2 people while they use it live if possible',note:'',done:false},
+      {id:uid(),text:'Write down every friction point, even small ones',note:'',done:false},
+      {id:uid(),text:'Fix only the top 3 biggest friction points before moving on',note:'',done:false}
+    ]}],gate:{label:'Validation Gate',question:'Did at least 3 of 10 testers complete the full journey to "My Plan" without getting stuck or confused?',answer:null},metrics:null},
+
+    {id:uid(),title:'Phase 6 — Public Soft Opening',subtitle:'Wider, still controlled — organic only, no paid spend',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Share in Egyptian bride Facebook groups and wedding forums — organic, no ads',note:'',done:false},
+      {id:uid(),text:'Track signups daily in Supabase',note:'',done:false},
+      {id:uid(),text:'Note where traffic is actually coming from',note:'',done:false},
+      {id:uid(),text:'Collect feedback systematically — a short form beats scattered DMs',note:'',done:false},
+      {id:uid(),text:'Resist the urge to add new features — fix what’s broken in what exists',note:'',done:false}
+    ]}],gate:{label:'Traction Gate',question:'Are real strangers — people you’ve never met — signing up without you personally asking them to?',answer:null},
+    metrics:{headers:['Metric (first 2 weeks)','Target','Why it matters'],rows:[
+      ['Bride signups','20+','Tells you if the idea resonates beyond your circle'],
+      ['Journey completion rate','30%+','Tells you if the product itself works, not just the marketing'],
+      ['Vendor applications','5+','Tells you the supply side sees value too']
+    ]}},
+
+    {id:uid(),title:'Phase 7 — Expand Coverage',subtitle:'Only once Cairo is proven — not before',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Add Alexandria with real (not placeholder) data, using the framework already built',note:'',done:false},
+      {id:uid(),text:'Consider a second Gulf market — Doha data already exists from earlier builds',note:'',done:false},
+      {id:uid(),text:'Revisit auto-generated city logic for broader coverage once the core product is proven',note:'',done:false}
+    ]}],gate:{label:'Expansion Gate',question:'Is Cairo working well enough on its own that adding a second city won’t just double your unanswered support messages?',answer:null},metrics:null},
+
+    {id:uid(),title:'Phase 8 — Monetisation',subtitle:'Only once there is something real to monetise',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Introduce paid vendor tiers — featured placement, priority listing',note:'',done:false},
+      {id:uid(),text:'Explore honeymoon affiliate links (Booking.com and similar)',note:'',done:false},
+      {id:uid(),text:'Consider premium bride features only if free users are clearly asking for more',note:'',done:false}
+    ]}],gate:{label:'Revenue Gate',question:'Would at least one real vendor pay you today, in cash, for better placement? If unsure, ask them directly before building a payment system.',answer:null},metrics:null},
+
+    {id:uid(),title:'Phase 9 — Scale',subtitle:'The long game — once everything above is proven',sections:[{id:uid(),label:null,items:[
+      {id:uid(),text:'Arabic language toggle',note:'',done:false},
+      {id:uid(),text:'Self-serve vendor dashboard',note:'',done:false},
+      {id:uid(),text:'Additional cities and markets',note:'',done:false},
+      {id:uid(),text:'Marketing push — paid or organic, matched to your actual strengths',note:'',done:false}
+    ]}],gate:null,metrics:null}
+  ],principles:[
+    'Solve distribution before building new products. The pattern with the Gumroad templates was low traffic, not low quality — don’t repeat that mistake here.',
+    'Never let a listing sit behind a dead contact. One broken WhatsApp link can undo a week of trust-building.',
+    'A decision gate is a real stop sign, not a formality. If the honest answer is "not yet," stay in the phase until it’s "yes."',
+    'Real signal beats more features. Five honest user sessions teach more than fifty new ideas.',
+    'Keep Mizan, the affiliate work, and the templates running in parallel — Farah doesn’t need every hour to make progress.'
+  ]};
+}
+
+function seedCare(){
+  return {entries:[
+    {id:uid(),name:'Ford Sedan (2018)',subtitle:'Farida · Plate 815266',status:'Active — rented',flag:'green',progress:null,
+      fields:[
+        {id:uid(),label:'Renter',value:'REEM'},
+        {id:uid(),label:'Mileage',value:'161,000 km'},
+        {id:uid(),label:'Monthly rent',value:'QAR 900'},
+        {id:uid(),label:'Rented since',value:'6 Jan 2026'},
+        {id:uid(),label:'Collected to date',value:'QAR 4,500'}
+      ],action:'Currently rented to REEM. Collect next payment. Monitor mileage and service schedule.'},
+    {id:uid(),name:'MG SUV (2023)',subtitle:'Plate 916941',status:'Available',flag:'amber',progress:null,
+      fields:[
+        {id:uid(),label:'Mileage',value:'54,000 km'},
+        {id:uid(),label:'Target rent',value:'QAR 1,500–1,800/mo'}
+      ],action:'Available. No active renter. Advertise immediately on WhatsApp and Instagram.'},
+    {id:uid(),name:'Chery Sedan (2026)',subtitle:'Plate pending',status:'Incoming unit',flag:'amber',progress:null,
+      fields:[
+        {id:uid(),label:'Target rent',value:'QAR 1,200–1,500/mo'}
+      ],action:'New 2026 unit — confirm delivery date. Prepare ad assets before receipt.'}
+  ],note:'Weekly check — every Saturday: review income per car, expenses, net yield, and the 60/25/15 reinvestment vs payout split.'};
+}
+
+function seedAmh(){
+  return {
+    active:{entries:[
+      {id:uid(),name:'Soltan Al-Morikhi',subtitle:'Private client · Villa Supervision',status:'Final stage',flag:'amber',progress:85,
+        fields:[{id:uid(),label:'Year',value:'2024'},{id:uid(),label:'Contract',value:'QAR 80,000'},{id:uid(),label:'Paid',value:'QAR 60,000'},{id:uid(),label:'Remaining',value:'QAR 20,000'}],
+        action:'Final stage. Issue final inspection report. Collect remaining QAR 20,000.'},
+      {id:uid(),name:'Ali Jaber Al-Meri',subtitle:'Private client · Villa Supervision',status:'Finishing',flag:'amber',progress:75,
+        fields:[{id:uid(),label:'Year',value:'2025'},{id:uid(),label:'Contract',value:'QAR 5,000'},{id:uid(),label:'Paid',value:'QAR 3,000'},{id:uid(),label:'Remaining',value:'QAR 2,000'}],
+        action:'Finishing stage. Complete finishing inspection. Collect QAR 2,000.'},
+      {id:uid(),name:'Rashid Al-Meri',subtitle:'Private client · Construction Supervision',status:'Ongoing — long-running',flag:'green',progress:30,
+        fields:[{id:uid(),label:'Year',value:'2020'}],
+        action:'Long-running. Confirm current status and payment terms with client.'},
+      {id:uid(),name:'Ali Jaber Al-Meri',subtitle:'Private client · Landscaping Design',status:'New',flag:'amber',progress:10,
+        fields:[{id:uid(),label:'Year',value:'2026'},{id:uid(),label:'Contract',value:'QAR 5,000'},{id:uid(),label:'Paid',value:'QAR 0'},{id:uid(),label:'Remaining',value:'QAR 5,000'}],
+        action:'New 2026. Start design immediately. Collect advance — QAR 5,000 outstanding.'},
+      {id:uid(),name:'Faisal Al-Meri',subtitle:'Private client · Design',status:'DC-1 stage',flag:'amber',progress:60,
+        fields:[{id:uid(),label:'Year',value:'2023'},{id:uid(),label:'Contract',value:'QAR 13,000'},{id:uid(),label:'Paid',value:'QAR 7,000'},{id:uid(),label:'Remaining',value:'QAR 6,000'}],
+        action:'DC-1 stage. Push for DC-1 approval. Collect remaining QAR 6,000.'}
+    ],note:'Five live private engagements. Keep stages and collections current here — this is your real ledger.'},
+    firm:{phases:[
+      {id:uid(),title:'Phase 1 — Build the Portfolio',subtitle:'Evidence before identity',sections:[{id:uid(),label:null,items:[
+        {id:uid(),text:'Document each live project with before/after photos',note:'',done:false},
+        {id:uid(),text:'Write one case study from a completed project',note:'e.g. the Markhiyah villa',done:false},
+        {id:uid(),text:'Collect one client testimonial',note:'',done:false}
+      ]}],gate:{label:'Reality Check',question:'Do you have at least 2 presentable case studies today?',answer:null},metrics:null},
+      {id:uid(),title:'Phase 2 — Name & Identity',subtitle:'A formal identity, distinct from the AMH shorthand',sections:[{id:uid(),label:null,items:[
+        {id:uid(),text:'Decide a formal firm name',note:'',done:false},
+        {id:uid(),text:'Draft a simple visual identity — logo, colour, one-pager',note:'',done:false},
+        {id:uid(),text:'Register the social handles',note:'',done:false}
+      ]}],gate:null,metrics:null},
+      {id:uid(),title:'Phase 3 — Capacity & Pricing',subtitle:'What you can actually deliver, and for how much',sections:[{id:uid(),label:null,items:[
+        {id:uid(),text:'Decide solo vs. first hire',note:'',done:false},
+        {id:uid(),text:'Set a standard fee structure for supervision vs design engagements',note:'',done:false},
+        {id:uid(),text:'Write a one-page engagement template',note:'',done:false}
+      ]}],gate:null,metrics:null},
+      {id:uid(),title:'Phase 4 — Legal & Licensing',subtitle:'Only once the above is real',sections:[{id:uid(),label:null,items:[
+        {id:uid(),text:'Research Qatar engineering consultancy licensing requirements',note:'',done:false},
+        {id:uid(),text:'Confirm MMUP / Qatar Engineers Council registration rules for a firm',note:'not just an individual',done:false},
+        {id:uid(),text:'Decide the trade license path',note:'',done:false}
+      ]}],gate:null,metrics:null}
+    ],principles:[]}
+  };
+}
+
+function seedFor(id){
+  if(id==='mizan')return seedMizan();
+  if(id==='care')return seedCare();
+  if(id==='v2r')return seedV2R();
+  if(id==='farah')return seedFarah();
+  if(id==='amh')return seedAmh();
+}
+
+// ═══════════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════════
+let STATE={};
+let activeId='mizan';
+let subTab='active';
+const saveTimers={};
+
+async function loadWindow(id){
+  try{
+    const r=await window.storage.get('venture_'+id,false);
+    return r?JSON.parse(r.value):null;
+  }catch(e){return null;}
+}
+async function saveWindowNow(id){
+  try{
+    setSync('saving');
+    await window.storage.set('venture_'+id,JSON.stringify(STATE[id]),false);
+    setSync('ok');
+  }catch(e){
+    setSync('err');
+    toast('Could not save — check your connection and try again.');
+  }
+}
+function queueSave(id){
+  clearTimeout(saveTimers[id]);
+  saveTimers[id]=setTimeout(()=>saveWindowNow(id),500);
+}
+function setSync(state){
+  const dot=document.getElementById('syncDot');
+  if(dot)dot.className='sync-dot '+state;
+}
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ═══════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════
+function findPhase(data,pid){return (data.phases||[]).find(p=>p.id===pid);}
+function findSection(phase,sid){return phase.sections.find(s=>s.id===sid);}
+function findItem(section,iid){return section.items.find(i=>i.id===iid);}
+
+function roadmapPct(data){
+  let total=0,done=0;
+  (data.phases||[]).forEach(p=>p.sections.forEach(s=>s.items.forEach(i=>{total++;if(i.done)done++;})));
+  return total?Math.round(done/total*100):0;
+}
+function dashboardPct(data){
+  const entries=data.entries||[];
+  const withProg=entries.filter(e=>typeof e.progress==='number');
+  if(withProg.length)return Math.round(withProg.reduce((a,e)=>a+e.progress,0)/withProg.length);
+  if(!entries.length)return 0;
+  const green=entries.filter(e=>e.flag==='green').length;
+  return Math.round(green/entries.length*100);
+}
+function computeProgress(w){
+  if(w.type==='roadmap')return roadmapPct(STATE[w.id]);
+  if(w.type==='dashboard')return dashboardPct(STATE[w.id]);
+  if(w.type==='dual'){
+    const a=dashboardPct(STATE[w.id].active),f=roadmapPct(STATE[w.id].firm);
+    return Math.round((a+f)/2);
+  }
+  return 0;
+}
+
+// ═══════════════════════════════════════════════════════════
+// ROADMAP RENDERER
+// ═══════════════════════════════════════════════════════════
+function buildRoadmapHTML(data,openSet,accent){
+  let html='';
+  if(!data.phases||!data.phases.length){
+    html+='<div class="entry-action" style="text-align:center">No phases yet — add one to get started.</div>';
+  }
+  html+=(data.phases||[]).map(p=>{
+    const total=p.sections.reduce((a,s)=>a+s.items.length,0);
+    const done=p.sections.reduce((a,s)=>a+s.items.filter(i=>i.done).length,0);
+    const pct=total?Math.round(done/total*100):0;
+    const open=openSet.has(p.id);
+    const sectionsHtml=p.sections.map(s=>`
+      <div class="section">
+        ${s.label!==null?`<div class="section-label" contenteditable="true" data-field="sectionLabel" data-phase="${p.id}" data-section="${s.id}">${esc(s.label)}</div>`:''}
+        ${s.items.map(i=>`
+          <div class="item-row ${i.done?'done':''}">
+            <button class="item-check" data-action="toggleItem" data-phase="${p.id}" data-section="${s.id}" data-item="${i.id}">
+              <svg width="13" height="13" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="item-body">
+              <div class="item-text" contenteditable="true" data-field="itemText" data-phase="${p.id}" data-section="${s.id}" data-item="${i.id}">${esc(i.text)}</div>
+              <div class="item-note" contenteditable="true" data-field="itemNote" data-phase="${p.id}" data-section="${s.id}" data-item="${i.id}" data-placeholder="Add a note…">${esc(i.note)}</div>
+            </div>
+            <button class="x-btn" data-action="deleteItem" data-phase="${p.id}" data-section="${s.id}" data-item="${i.id}">×</button>
+          </div>`).join('')}
+        <div class="row-actions">
+          <button class="add-row small" data-action="addItem" data-phase="${p.id}" data-section="${s.id}">+ Add task</button>
+          <button class="link-text" data-action="deleteSection" data-phase="${p.id}" data-section="${s.id}">Remove section</button>
+        </div>
+      </div>`).join('');
+
+    const gateHtml=p.gate?`
+      <div class="gate-card">
+        <div class="gate-top"><span class="gate-label">${esc(p.gate.label)}</span><button class="link-text" data-action="removeGate" data-phase="${p.id}">Remove</button></div>
+        <div class="gate-q" contenteditable="true" data-field="gateQuestion" data-phase="${p.id}">${esc(p.gate.question)}</div>
+        <div class="segmented">
+          <button data-action="setGateAnswer" data-phase="${p.id}" data-val="no" class="${p.gate.answer==='no'?'on':''}">Not yet</button>
+          <button data-action="setGateAnswer" data-phase="${p.id}" data-val="yes" class="${p.gate.answer==='yes'?'on':''}">Ready ✓</button>
+        </div>
+      </div>`:`<button class="add-row" data-action="addGate" data-phase="${p.id}">+ Add review gate</button>`;
+
+    const metricsHtml=p.metrics?`
+      <div class="metrics-wrap">
+        <table class="metrics-table"><thead><tr>${p.metrics.headers.map((h,ci)=>`<th contenteditable="true" data-field="metricHeader" data-phase="${p.id}" data-col="${ci}">${esc(h)}</th>`).join('')}<th class="mt-x"></th></tr></thead>
+        <tbody>${p.metrics.rows.map((row,ri)=>`<tr>${row.map((c,ci)=>`<td contenteditable="true" data-field="metricCell" data-phase="${p.id}" data-row="${ri}" data-col="${ci}">${esc(c)}</td>`).join('')}<td><button class="x-btn" data-action="removeMetricRow" data-phase="${p.id}" data-row="${ri}">×</button></td></tr>`).join('')}</tbody></table>
+        <div class="row-actions"><button class="add-row small" data-action="addMetricRow" data-phase="${p.id}">+ Add row</button><button class="link-text" data-action="removeMetrics" data-phase="${p.id}">Remove table</button></div>
+      </div>`:`<button class="add-row" data-action="addMetrics" data-phase="${p.id}">+ Add metrics table</button>`;
+
+    return `<div class="phase">
+      <div class="phase-head" data-action="togglePhase" data-phase="${p.id}">
+        <div class="phase-ring">${ringSVG(pct,accent,32)}</div>
+        <div class="phase-title-wrap">
+          <div class="phase-title" contenteditable="true" data-field="title" data-phase="${p.id}" onclick="event.stopPropagation()">${esc(p.title)}</div>
+          <div class="phase-subtitle" contenteditable="true" data-field="subtitle" data-phase="${p.id}" onclick="event.stopPropagation()">${esc(p.subtitle||'')}</div>
+        </div>
+        <span class="chevron-btn">${open?'⌄':'›'}</span>
+      </div>
+      ${open?`<div class="phase-body">${sectionsHtml}<button class="add-row small" data-action="addSection" data-phase="${p.id}">+ Add section</button>${gateHtml}${metricsHtml}<button class="delete-link" data-action="deletePhase" data-phase="${p.id}">Delete phase</button></div>`:''}
+    </div>`;
+  }).join('');
+
+  html+='<button class="add-row" data-action="addPhase" style="margin:4px 0 22px;font-weight:600">+ Add phase</button>';
+
+  const principles=data.principles||[];
+  html+=`<div class="principles-card">
+    <div class="principles-title">Operating Principles</div>
+    ${principles.map((pr,idx)=>`<div class="principle-row"><span class="pdot"></span><div class="principle-text" contenteditable="true" data-field="principle" data-idx="${idx}">${esc(pr)}</div><button class="x-btn" data-action="removePrinciple" data-idx="${idx}">×</button></div>`).join('')}
+    <button class="add-row small" data-action="addPrinciple">+ Add principle</button>
+  </div>`;
+  return html;
+}
+
+function roadmapClick(e,container){
+  const btn=e.target.closest('[data-action]');
+  if(!btn)return;
+  const data=container._data,action=btn.dataset.action;
+  const pid=btn.dataset.phase,sid=btn.dataset.section,iid=btn.dataset.item;
+  if(action==='togglePhase'){
+    if(container._openSet.has(pid))container._openSet.delete(pid);else container._openSet.add(pid);
+    container._paint();return;
+  }
+  if(action==='addPhase'){
+    const np={id:uid(),title:'New phase',subtitle:'',sections:[{id:uid(),label:null,items:[]}],gate:null,metrics:null};
+    data.phases.push(np);container._openSet.add(np.id);
+  }else if(action==='deletePhase'){
+    if(!confirm('Delete this phase and everything in it?'))return;
+    data.phases=data.phases.filter(p=>p.id!==pid);
+  }else if(action==='addSection'){
+    findPhase(data,pid).sections.push({id:uid(),label:'New section',items:[]});
+  }else if(action==='deleteSection'){
+    const p=findPhase(data,pid);p.sections=p.sections.filter(s=>s.id!==sid);
+  }else if(action==='addItem'){
+    findSection(findPhase(data,pid),sid).items.push({id:uid(),text:'New task',note:'',done:false});
+  }else if(action==='deleteItem'){
+    const s=findSection(findPhase(data,pid),sid);s.items=s.items.filter(i=>i.id!==iid);
+  }else if(action==='toggleItem'){
+    const it=findItem(findSection(findPhase(data,pid),sid),iid);
+    it.done=!it.done;
+  }else if(action==='addGate'){
+    findPhase(data,pid).gate={label:'Decision Gate',question:'Is this phase actually done?',answer:null};
+  }else if(action==='removeGate'){
+    findPhase(data,pid).gate=null;
+  }else if(action==='setGateAnswer'){
+    const g=findPhase(data,pid).gate;g.answer=(g.answer===btn.dataset.val)?null:btn.dataset.val;
+  }else if(action==='addMetrics'){
+    findPhase(data,pid).metrics={headers:['Metric','Target','Why it matters'],rows:[['','','']]};
+  }else if(action==='removeMetrics'){
+    findPhase(data,pid).metrics=null;
+  }else if(action==='addMetricRow'){
+    findPhase(data,pid).metrics.rows.push(['','','']);
+  }else if(action==='removeMetricRow'){
+    findPhase(data,pid).metrics.rows.splice(+btn.dataset.row,1);
+  }else if(action==='addPrinciple'){
+    data.principles=data.principles||[];data.principles.push('New principle');
+  }else if(action==='removePrinciple'){
+    data.principles.splice(+btn.dataset.idx,1);
+  }else return;
+  container._persist();container._paint();
+}
+function roadmapEdit(e,container){
+  const el=e.target.closest('[data-field]');
+  if(!el)return;
+  const data=container._data,field=el.dataset.field,val=el.textContent.trim();
+  const pid=el.dataset.phase,sid=el.dataset.section,iid=el.dataset.item;
+  if(field==='title')findPhase(data,pid).title=val;
+  else if(field==='subtitle')findPhase(data,pid).subtitle=val;
+  else if(field==='sectionLabel')findSection(findPhase(data,pid),sid).label=val;
+  else if(field==='itemText')findItem(findSection(findPhase(data,pid),sid),iid).text=val;
+  else if(field==='itemNote')findItem(findSection(findPhase(data,pid),sid),iid).note=val;
+  else if(field==='gateQuestion')findPhase(data,pid).gate.question=val;
+  else if(field==='metricHeader')findPhase(data,pid).metrics.headers[+el.dataset.col]=val;
+  else if(field==='metricCell')findPhase(data,pid).metrics.rows[+el.dataset.row][+el.dataset.col]=val;
+  else if(field==='principle')data.principles[+el.dataset.idx]=val;
+  else return;
+  container._persist();container._paint();
+}
+function renderRoadmap(container,data,persist,accent){
+  container._data=data;container._persist=persist;container._accent=accent||'#007AFF';
+  if(!container._openSet)container._openSet=new Set(data.phases&&data.phases.length?[data.phases[0].id]:[]);
+  container._paint=function(){container.innerHTML=buildRoadmapHTML(container._data,container._openSet,container._accent);};
+  container._paint();
+  if(!container._bound){
+    container._bound=true;
+    container.addEventListener('click',e=>roadmapClick(e,container));
+    container.addEventListener('focusout',e=>roadmapEdit(e,container));
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD RENDERER
+// ═══════════════════════════════════════════════════════════
+function buildDashboardHTML(data){
+  let html='';
+  if(data.note!==null&&data.note!==undefined){
+    html+=`<div class="note-banner">
+      <svg class="note-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11.5v4.5"/></svg>
+      <div class="note-text" contenteditable="true" data-field="note">${esc(data.note)}</div>
+    </div>
+    <button class="link-text" data-action="removeNote" style="display:block;margin:0 0 14px 2px">Remove note</button>`;
+  }else{
+    html+='<button class="add-row" data-action="addNote">+ Add a standing note</button>';
+  }
+  const entries=data.entries||[];
+  if(!entries.length){
+    html+='<div class="entry-action" style="text-align:center;margin-top:10px">No entries yet — add one to get started.</div>';
+  }
+  html+='<div class="entries-grid">'+entries.map(en=>{
+    const fc=en.flag||'none';
+    const fieldsHtml=(en.fields||[]).map(f=>`
+      <div class="field-row">
+        <div class="field-label" contenteditable="true" data-field="fieldLabel" data-entry="${en.id}" data-fid="${f.id}">${esc(f.label)}</div>
+        <div class="field-value" contenteditable="true" data-field="fieldValue" data-entry="${en.id}" data-fid="${f.id}">${esc(f.value)}</div>
+        <button class="x-btn" data-action="removeField" data-entry="${en.id}" data-fid="${f.id}">×</button>
+      </div>`).join('');
+    const progressHtml=(typeof en.progress==='number')?`
+      <div class="entry-progress-row">
+        <input type="range" min="0" max="100" value="${en.progress}" data-action="setProgress" data-entry="${en.id}">
+        <span class="progress-num">${en.progress}%</span>
+      </div>
+      <button class="link-text" data-action="removeProgress" data-entry="${en.id}" style="display:block;margin-bottom:6px">Remove progress tracking</button>`:`<button class="add-row small" data-action="addProgress" data-entry="${en.id}">+ Track progress</button>`;
+    return `<div class="entry-card">
+      <div class="entry-head">
+        <button class="flag-dot flag-${fc}" data-action="cycleFlag" data-entry="${en.id}" title="Tap to change status"></button>
+        <div class="entry-titles">
+          <div class="entry-name" contenteditable="true" data-field="name" data-entry="${en.id}">${esc(en.name)}</div>
+          <div class="entry-subtitle" contenteditable="true" data-field="subtitle" data-entry="${en.id}">${esc(en.subtitle||'')}</div>
+        </div>
+        <button class="x-btn" data-action="deleteEntry" data-entry="${en.id}">×</button>
+      </div>
+      <div class="entry-status" contenteditable="true" data-field="status" data-entry="${en.id}">${esc(en.status||'')}</div>
+      ${progressHtml}
+      <div class="entry-fields">${fieldsHtml}</div>
+      <button class="add-row small" data-action="addField" data-entry="${en.id}">+ Add field</button>
+      <div class="entry-action-label">Action</div>
+      <div class="entry-action" contenteditable="true" data-field="action" data-entry="${en.id}">${esc(en.action||'')}</div>
+    </div>`;
+  }).join('')+'</div>';
+  html+='<button class="add-row" data-action="addEntry" style="margin-top:14px;font-weight:600">+ Add entry</button>';
+  return html;
+}
+function dashboardClick(e,container){
+  const btn=e.target.closest('[data-action]');
+  if(!btn)return;
+  const data=container._data,action=btn.dataset.action,eid=btn.dataset.entry,fid=btn.dataset.fid;
+  if(action==='addEntry'){
+    data.entries.push({id:uid(),name:'New entry',subtitle:'',status:'',flag:'none',progress:null,fields:[],action:''});
+  }else if(action==='deleteEntry'){
+    if(!confirm('Delete this entry?'))return;
+    data.entries=data.entries.filter(x=>x.id!==eid);
+  }else if(action==='cycleFlag'){
+    const en=data.entries.find(x=>x.id===eid);
+    const order=['none','red','amber','green'];
+    en.flag=order[(order.indexOf(en.flag)+1)%order.length];
+  }else if(action==='addField'){
+    data.entries.find(x=>x.id===eid).fields.push({id:uid(),label:'New field',value:''});
+  }else if(action==='removeField'){
+    const en=data.entries.find(x=>x.id===eid);
+    en.fields=en.fields.filter(f=>f.id!==fid);
+  }else if(action==='addProgress'){
+    data.entries.find(x=>x.id===eid).progress=0;
+  }else if(action==='removeProgress'){
+    data.entries.find(x=>x.id===eid).progress=null;
+  }else if(action==='addNote'){
+    data.note='New note';
+  }else if(action==='removeNote'){
+    data.note=null;
+  }else return;
+  container._persist();container._paint();
+}
+function dashboardEdit(e,container){
+  const el=e.target.closest('[data-field]');
+  if(!el)return;
+  const data=container._data,field=el.dataset.field,val=el.textContent.trim();
+  if(field==='note'){data.note=val;}
+  else{
+    const en=data.entries.find(x=>x.id===el.dataset.entry);
+    if(!en)return;
+    if(field==='name')en.name=val;
+    else if(field==='subtitle')en.subtitle=val;
+    else if(field==='status')en.status=val;
+    else if(field==='action')en.action=val;
+    else if(field==='fieldLabel'){const f=en.fields.find(x=>x.id===el.dataset.fid);if(f)f.label=val;}
+    else if(field==='fieldValue'){const f=en.fields.find(x=>x.id===el.dataset.fid);if(f)f.value=val;}
+    else return;
+  }
+  container._persist();container._paint();
+}
+function renderDashboard(container,data,persist){
+  container._data=data;container._persist=persist;
+  container._paint=function(){container.innerHTML=buildDashboardHTML(container._data);};
+  container._paint();
+  if(!container._bound){
+    container._bound=true;
+    container.addEventListener('click',e=>dashboardClick(e,container));
+    container.addEventListener('focusout',e=>dashboardEdit(e,container));
+    container.addEventListener('change',e=>{
+      const inp=e.target.closest('[data-action="setProgress"]');
+      if(!inp)return;
+      container._data.entries.find(x=>x.id===inp.dataset.entry).progress=+inp.value;
+      container._persist();container._paint();
+    });
+    container.addEventListener('input',e=>{
+      const inp=e.target.closest('[data-action="setProgress"]');
+      if(!inp)return;
+      const lbl=inp.parentElement.querySelector('.progress-num');
+      if(lbl)lbl.textContent=inp.value+'%';
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// APP SHELL
+// ═══════════════════════════════════════════════════════════
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=WINDOWS.map(w=>
+    '<button class="tab" data-tab="'+w.id+'" style="--accent:'+w.accent+'">'+iconSVG(w.id,17)+'<span>'+w.name+'</span></button>'
+  ).join('');
+}
+function updateTabActive(){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeId));
+}
+function renderOverview(){
+  document.getElementById('ringsRow').innerHTML=WINDOWS.map(w=>{
+    const pct=computeProgress(w);
+    return '<button class="ring-btn" data-tab="'+w.id+'" title="'+w.name+' '+pct+'%">'+ringSVG(pct,w.accent,40)+'<span class="ring-pct">'+pct+'%</span></button>';
+  }).join('');
+}
+function switchTab(id){
+  activeId=id;subTab='active';
+  updateTabActive();
+  renderWindow(id);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderWindow(id){
+  const w=WINDOWS.find(x=>x.id===id);
+  const content=document.getElementById('content');
+  content.style.setProperty('--accent',w.accent);
+  const pct=computeProgress(w);
+  let html=`<div class="windowhead">
+    <div class="wh-icon">${iconSVG(w.id,22)}</div>
+    <h2>${w.name}</h2>
+    <div class="wh-tagline">${w.tagline}</div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="wh-pct">${pct}% complete</div>
+  </div>`;
+  if(w.type==='dual'){
+    html+=`<div class="subtabs segmented">
+      <button class="${subTab==='active'?'on':''}" data-subtab="active">Active Projects</button>
+      <button class="${subTab==='firm'?'on':''}" data-subtab="firm">Formalize the Firm</button>
+    </div><div id="subContent"></div>`;
+  }else{
+    html+='<div id="mainContent"></div>';
+  }
+  html+=`<div class="footer-controls">
+    <button data-action="exportWindow" data-win="${id}">Export this sheet</button>
+    <span class="footer-dot">·</span>
+    <button class="danger" data-action="resetWindow" data-win="${id}">Reset to starting point</button>
+  </div>`;
+  content.innerHTML=html;
+
+  const persist=()=>{queueSave(id);renderOverview();refreshHead();};
+  function refreshHead(){
+    const p=computeProgress(w);
+    const fill=content.querySelector('.progress-fill');
+    const lbl=content.querySelector('.wh-pct');
+    if(fill)fill.style.width=p+'%';
+    if(lbl)lbl.textContent=p+'% complete';
+  }
+  if(w.type==='roadmap'){
+    renderRoadmap(document.getElementById('mainContent'),STATE[id],persist,w.accent);
+  }else if(w.type==='dashboard'){
+    renderDashboard(document.getElementById('mainContent'),STATE[id],persist);
+  }else if(w.type==='dual'){
+    const sc=document.getElementById('subContent');
+    if(subTab==='active')renderDashboard(sc,STATE[id].active,persist);
+    else renderRoadmap(sc,STATE[id].firm,persist,w.accent);
+  }
+}
+function exportData(scope){
+  const payload=scope==='all'?STATE:{[scope]:STATE[scope]};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=(scope==='all'?'venture-set-backup':('venture-'+scope))+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('Exported ✓');
+}
+function doResetWindow(id){
+  if(!confirm('Reset this sheet back to its starting point? This cannot be undone.'))return;
+  STATE[id]=seedFor(id);
+  queueSave(id);
+  renderOverview();
+  renderWindow(id);
+  toast('Sheet reset');
+}
+
+document.body.addEventListener('click',e=>{
+  const tabBtn=e.target.closest('[data-tab]');
+  if(tabBtn){switchTab(tabBtn.dataset.tab);return;}
+  const subBtn=e.target.closest('[data-subtab]');
+  if(subBtn){subTab=subBtn.dataset.subtab;renderWindow(activeId);return;}
+  const expBtn=e.target.closest('[data-action="exportWindow"]');
+  if(expBtn){exportData(expBtn.dataset.win);return;}
+  const resBtn=e.target.closest('[data-action="resetWindow"]');
+  if(resBtn){doResetWindow(resBtn.dataset.win);return;}
+  const allBtn=e.target.closest('[data-action="exportAll"]');
+  if(allBtn){exportData('all');return;}
+});
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+async function init(){
+  setThemeIcon();
+  renderTabs();
+  document.getElementById('content').innerHTML='<div class="loading">Loading your sheets…</div>';
+  const loaded=await Promise.all(WINDOWS.map(w=>loadWindow(w.id)));
+  const seedSaves=[];
+  WINDOWS.forEach((w,idx)=>{
+    if(loaded[idx]){STATE[w.id]=loaded[idx];}
+    else{STATE[w.id]=seedFor(w.id);seedSaves.push(saveWindowNow(w.id));}
+  });
+  if(seedSaves.length)await Promise.all(seedSaves);
+  renderOverview();
+  switchTab(activeId);
+}
+init();
+</script>
+</body>
+</html>
